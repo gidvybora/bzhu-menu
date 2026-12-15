@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Меню и БЖУ для здорового похудения</title>
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #047857;
+            --primary-light: #ecfdf5;
+            --bg: #f0fdf4;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-muted: #6b7280;
+            --border: #d1d5db;
+            --radius: 20px;
+            --shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.1), 0 8px 10px -6px rgba(5, 150, 105, 0.1);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            color: var(--text); line-height: 1.5; min-height: 100vh;
+        }
+        .container { max-width: 600px; margin: 0 auto; padding: 24px 16px 60px; }
+        
+        .hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 24px;
+            padding: 32px 24px;
+            text-align: center;
+            color: white;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 20px -5px rgba(5, 150, 105, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::after {
+            content: '🥗';
+            position: absolute;
+            font-size: 120px;
+            right: -20px;
+            bottom: -30px;
+            opacity: 0.15;
+            transform: rotate(-15deg);
+        }
+        .hero h1 { font-size: 28px; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.5px; }
+        .hero p { font-size: 15px; margin: 0; opacity: 0.9; font-weight: 500; }
+        
+        .card {
+            background: var(--card-bg); border-radius: var(--radius); padding: 24px;
+            box-shadow: var(--shadow); margin-bottom: 24px;
+        }
+        .card h2 { font-size: 18px; margin: 0 0 20px; color: var(--text); font-weight: 700; }
+        
+        .form-group { margin-bottom: 18px; }
+        label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+        label span.icon { font-size: 16px; }
+        input, select {
+            width: 100%; padding: 16px; font-size: 16px; border: 2px solid var(--border);
+            border-radius: 14px; outline: none; transition: all 0.2s; background: #f9fafb; font-weight: 500;
+        }
+        input:focus, select:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15); }
+        
+        .radio-group { display: flex; gap: 12px; }
+        .radio-label {
+            flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 14px; border: 2px solid var(--border); border-radius: 14px;
+            cursor: pointer; font-weight: 600; transition: all 0.2s; background: #f9fafb;
+        }
+        .radio-label input { display: none; }
+        .radio-label.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+        
+        .btn {
+            width: 100%; padding: 18px; font-size: 16px; font-weight: 700;
+            color: #fff; background: var(--primary); border: none; border-radius: 14px;
+            cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3);
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        
+        .btn-outline {
+            background: transparent; color: var(--primary-dark); border: 2px solid var(--primary);
+            box-shadow: none; margin-top: 12px; padding: 14px; font-size: 14px;
+        }
+        .btn-outline:hover { background: var(--primary-light); }
+
+        .results { display: none; }
+        .results.active { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        @media (min-width: 400px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+        .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 16px 8px; text-align: center; }
+        .stat-value { font-size: 24px; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px; }
+        .stat-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .menu-grid { display: flex; flex-direction: column; gap: 24px; margin-top: 24px; }
+        .day-card { background: #fff; border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .day-header { background: var(--primary); color: #fff; padding: 16px 24px; font-weight: 700; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+        .meal-item { padding: 20px; border-bottom: 1px solid var(--border); }
+        .meal-item:last-child { border-bottom: none; }
+        .meal-title { font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .meal-name { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+        .meal-macros { font-size: 13px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; font-weight: 500; }
+        .meal-actions { display: flex; gap: 12px; }
+        .btn-sm {
+            flex: 1; padding: 12px; font-size: 14px; font-weight: 700; text-align: center;
+            border-radius: 10px; cursor: pointer; transition: all 0.2s;
+            border: 2px solid var(--border); background: #fff; color: var(--text);
+        }
+        .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-sm.primary { background: var(--primary-light); border-color: var(--primary-light); color: var(--primary-dark); }
+        .btn-sm.primary:hover { background: #d1fae5; }
+        
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 1000;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal {
+            background: #fff; border-radius: 24px; width: 100%; max-width: 500px;
+            max-height: 90vh; overflow-y: auto; padding: 28px;
+            transform: translateY(30px) scale(0.95); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .modal-overlay.active .modal { transform: translateY(0) scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+        .modal-title { font-size: 22px; font-weight: 800; margin: 0; padding-right: 20px; color: var(--primary-dark); }
+        .close-btn { background: #f3f4f6; border: none; font-size: 24px; line-height: 1; color: var(--text-muted); cursor: pointer; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .close-btn:hover { background: #e5e7eb; color: var(--text); }
+        .recipe-section { margin-bottom: 24px; }
+        .recipe-section h4 { font-size: 13px; text-transform: uppercase; color: var(--text-muted); margin: 0 0 12px; font-weight: 700; letter-spacing: 0.5px;}
+        .recipe-section ul { margin: 0; padding-left: 20px; font-size: 15px; color: var(--text); }
+        .recipe-section li { margin-bottom: 6px; }
+        .recipe-section p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text); }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>Меню и БЖУ</h1>
+        <p>Персональный план здорового похудения</p>
+    </div>
+
+    <div class="card" id="formCard">
+        <h2>Введите ваши данные</h2>
+        <div class="form-group">
+            <label><span class="icon">👤</span> Ваш пол</label>
+            <div class="radio-group">
+                <label class="radio-label active" onclick="selectGender(this)">
+                    <input type="radio" name="gender" value="male" checked> Мужской
+                </label>
+                <label class="radio-label" onclick="selectGender(this)">
+                    <input type="radio" name="gender" value="female"> Женский
+                </label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label><span class="icon">🎂</span> Возраст (лет)</label>
+            <input type="number" id="age" placeholder="Например: 35" min="18" max="99">
+        </div>
+        <div class="form-group">
+            <label><span class="icon">⚖️</span> Вес (кг)</label>
+            <input type="number" id="weight" placeholder="Например: 80" step="0.1">
+        </div>
+        <div class="form-group">
+            <label><span class="icon">📏</span> Рост (см)</label>
+            <input type="number" id="height" placeholder="Например: 175" step="0.1">
+        </div>
+        <div class="form-group">
+            <label><span class="icon">🏃</span> Уровень активности</label>
+            <select id="activity">
+                <option value="1.2">Сидячий образ жизни</option>
+                <option value="1.375" selected>Небольшая активность (1-3 тренировки)</option>
+                <option value="1.55">Средняя активность (3-5 тренировок)</option>
+                <option value="1.725">Высокая активность (6-7 тренировок)</option>
+            </select>
+        </div>
+        <button class="btn" onclick="calculate()">Рассчитать норму 🚀</button>
+    </div>
+
+    <div id="results" class="results">
+        <div class="card">
+            <h2>Ваша норма для похудения</h2>
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-value" id="res-calories">0</div><div class="stat-label">Ккал</div></div>
+                <div class="stat-box"><div class="stat-value" id="res-protein">0</div><div class="stat-label">Белки</div></div>
+                <div class="stat-box"><div class="stat-value" id="res-fat">0</div><div class="stat-label">Жиры</div></div>
+                <div class="stat-box"><div class="stat-value" id="res-carbs">0</div><div class="stat-label">Углеводы</div></div>
+            </div>
+            <button class="btn" onclick="generateMenu()">Сгенерировать меню на 14 дней 🥗</button>
+            <button class="btn btn-outline" onclick="resetData()">Изменить мои данные</button>
+        </div>
+
+        <div id="menuContainer" class="menu-grid"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="recipeModal" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">Название блюда</h3>
+            <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+        <div class="recipe-section">
+            <h4>Ингредиенты (порция)</h4>
+            <ul id="modalIngredients"></ul>
+        </div>
+        <div class="recipe-section">
+            <h4>Приготовление</h4>
+            <p id="modalInstructions"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const mealsDB = {
+        breakfast: [
+            { 
+                name: "Овсянка с ягодами и орехами", cal: 350, p: 12, f: 10, c: 55,
+                ingredients: [
+                    {n: "Овсяные хлопья", a: 50, u: "г"}, {n: "Молоко (или вода)", a: 200, u: "мл"}, 
+                    {n: "Ягоды", a: 50, u: "г"}, {n: "Грецкие орехи", a: 15, u: "г"}, {n: "Мед", a: 1, u: "ч.л."}
+                ],
+                instructions: "1. Залейте овсянку молоком и варите 5-7 минут. 2. Добавьте ягоды за 2 минуты до готовности. 3. Снимите с огня, добавьте орехи и мед."
+            },
+            { 
+                name: "Омлет с овощами и зеленью", cal: 280, p: 18, f: 18, c: 8,
+                ingredients: [
+                    {n: "Яйца", a: 2, u: "шт"}, {n: "Молоко", a: 30, u: "мл"}, {n: "Помидор", a: 80, u: "г"}, 
+                    {n: "Шпинат", a: 30, u: "г"}, {n: "Сыр", a: 20, u: "г"}, {n: "Масло для жарки", a: 5, u: "г"}
+                ],
+                instructions: "1. Взбейте яйца с молоком. 2. Обжарьте нарезанный помидор 2 минуты. 3. Залейте яйцами, добавьте шпинат. 4. Готовьте под крышкой 3-4 минуты."
+            },
+            { 
+                name: "Творог с медом и бананом", cal: 320, p: 25, f: 8, c: 35,
+                ingredients: [{n: "Творог 5%", a: 150, u: "г"}, {n: "Банан", a: 1, u: "шт"}, {n: "Мед", a: 1, u: "ч.л."}],
+                instructions: "1. Выложите творог в миску. 2. Нарежьте банан. 3. Добавьте мед и корицу."
+            }
+        ],
+        lunch: [
+            { 
+                name: "Куриная грудка с гречкой и салатом", cal: 450, p: 40, f: 12, c: 45,
+                ingredients: [
+                    {n: "Куриное филе", a: 150, u: "г"}, {n: "Гречка (сухая)", a: 60, u: "г"}, 
+                    {n: "Огурец", a: 100, u: "г"}, {n: "Помидор", a: 100, u: "г"}, {n: "Масло оливковое", a: 10, u: "г"}
+                ],
+                instructions: "1. Отварите гречку. 2. Обжарьте или запеките куриное филе. 3. Нарежьте овощи, заправьте маслом. 4. Подавайте вместе."
+            },
+            { 
+                name: "Суп-пюре из тыквы с курицей", cal: 380, p: 28, f: 15, c: 30,
+                ingredients: [
+                    {n: "Тыква", a: 200, u: "г"}, {n: "Куриное филе", a: 120, u: "г"}, 
+                    {n: "Лук", a: 50, u: "г"}, {n: "Сливки 10%", a: 50, u: "мл"}, {n: "Вода", a: 300, u: "мл"}
+                ],
+                instructions: "1. Обжарьте лук. 2. Добавьте тыкву и курицу, залейте водой. Варите 20 минут. 3. Пробейте блендером. 4. Влейте сливки, прогрейте."
+            }
+        ],
+        dinner: [
+            { 
+                name: "Салат с тунцом и яйцом", cal: 300, p: 25, f: 18, c: 8,
+                ingredients: [
+                    {n: "Тунец (в с/с)", a: 100, u: "г"}, {n: "Яйцо", a: 1, u: "шт"}, 
+                    {n: "Листья салата", a: 50, u: "г"}, {n: "Огурец", a: 80, u: "г"}, {n: "Масло оливковое", a: 10, u: "г"}
+                ],
+                instructions: "1. Отварите яйцо. 2. Разомните тунец. 3. Нарежьте овощи и яйцо. 4. Смешайте, заправьте маслом."
+            },
+            { 
+                name: "Куриное филе на пару с брокколи", cal: 320, p: 35, f: 8, c: 15,
+                ingredients: [
+                    {n: "Куриное филе", a: 150, u: "г"}, {n: "Брокколи", a: 150, u: "г"}, 
+                    {n: "Соевый соус", a: 15, u: "мл"}, {n: "Чеснок", a: 1, u: "зуб."}
+                ],
+                instructions: "1. Замаринуйте филе в соевом соусе с чесноком. 2. Выложите филе и брокколи в пароварку. 3. Готовьте 20-25 минут."
+            }
+        ]
+    };
+
+    let userTargets = { cal: 0, p: 0, f: 0, c: 0 };
+    let menuState = [];
+
+    const MEAL_PERCENTS = { b: 0.25, l: 0.40, d: 0.35 };
+    const MACRO_JITTER = 0.05; // ±5%
+    const MAX_MACRO_DEV = 0.10; // до 10%
+
+    function saveToLocal() {
+        const userData = {
+            gender: document.querySelector('input[name="gender"]:checked').value,
+            age: document.getElementById('age').value,
+            weight: document.getElementById('weight').value,
+            height: document.getElementById('height').value,
+            activity: document.getElementById('activity').value
+        };
+        localStorage.setItem('bju_userData', JSON.stringify(userData));
+        localStorage.setItem('bju_targets', JSON.stringify(userTargets));
+        localStorage.setItem('bju_menuState', JSON.stringify(menuState));
+    }
+
+    function loadFromLocal() {
+        const savedData = localStorage.getItem('bju_userData');
+        const savedTargets = localStorage.getItem('bju_targets');
+        const savedMenu = localStorage.getItem('bju_menuState');
+
+        if (savedData && savedTargets) {
+            const data = JSON.parse(savedData);
+            userTargets = JSON.parse(savedTargets);
+
+            document.getElementById('age').value = data.age;
+            document.getElementById('weight').value = data.weight;
+            document.getElementById('height').value = data.height;
+            document.getElementById('activity').value = data.activity;
+
+            const radios = document.querySelectorAll('input[name="gender"]');
+            radios.forEach(r => {
+                if (r.value === data.gender) {
+                    r.checked = true;
+                    selectGender(r.parentElement);
+                }
+            });
+
+            document.getElementById('res-calories').textContent = userTargets.cal;
+            document.getElementById('res-protein').textContent = userTargets.p + 'г';
+            document.getElementById('res-fat').textContent = userTargets.f + 'г';
+            document.getElementById('res-carbs').textContent = userTargets.c + 'г';
+
+            document.getElementById('formCard').classList.add('hidden');
+            document.getElementById('results').classList.add('active');
+
+            if (savedMenu && savedMenu !== '[]') {
+                menuState = JSON.parse(savedMenu);
+                renderMenuFromState();
+            }
+        }
+    }
+
+    function resetData() {
+        if (confirm('Вы уверены, что хотите сбросить данные и ввести новые параметры?')) {
+            localStorage.removeItem('bju_userData');
+            localStorage.removeItem('bju_targets');
+            localStorage.removeItem('bju_menuState');
+            menuState = [];
+            document.getElementById('menuContainer').innerHTML = '';
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('formCard').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    function selectGender(el) {
+        document.querySelectorAll('.radio-label').forEach(l => l.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    function calculate() {
+        const gender = document.querySelector('input[name="gender"]:checked').value;
+        const age = parseInt(document.getElementById('age').value);
+        const weight = parseFloat(document.getElementById('weight').value);
+        const height = parseFloat(document.getElementById('height').value);
+        const activity = parseFloat(document.getElementById('activity').value);
+
+        if (!age || !weight || !height) {
+            alert('Заполните все поля.');
+            return;
+        }
+
+        let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+        bmr = gender === 'male' ? bmr + 5 : bmr - 161;
+        const targetCalories = Math.round((bmr * activity) * 0.8);
+
+        userTargets = {
+            cal: targetCalories,
+            p: Math.round((targetCalories * 0.3) / 4),
+            f: Math.round((targetCalories * 0.3) / 9),
+            c: Math.round((targetCalories * 0.4) / 4)
+        };
+
+        document.getElementById('res-calories').textContent = userTargets.cal;
+        document.getElementById('res-protein').textContent = userTargets.p + 'г';
+        document.getElementById('res-fat').textContent = userTargets.f + 'г';
+        document.getElementById('res-carbs').textContent = userTargets.c + 'г';
+
+        document.getElementById('formCard').classList.add('hidden');
+        document.getElementById('results').classList.add('active');
+        saveToLocal();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Округление продуктов
+    function formatAmount(amount, unit) {
+        if (['шт', 'зуб.'].includes(unit)) {
+            return Math.max(1, Math.round(amount));
+        }
+        if (unit === 'г' || unit === 'мл') {
+            if (amount < 15) {
+                return Math.max(5, Math.round(amount / 5) * 5);
+            }
+            return Math.max(10, Math.round(amount / 10) * 10);
+        }
+        if (['ч.л.', 'ст.л.'].includes(unit)) {
+            return Math.max(1, Math.round(amount));
+        }
+        return Math.round(amount * 10) / 10;
+    }
+
+    // Целевые БЖУ для конкретного приёма пищи с допустимым разбросом ±5%
+    function getMealTargets(typeKey, target) {
+        const percent = MEAL_PERCENTS[typeKey];
+        const cal = target.cal * percent;
+
+        const jitter = () => 1 + (Math.random() * 2 * MACRO_JITTER - MACRO_JITTER);
+
+        let p = target.p * percent * jitter();
+        let f = target.f * percent * jitter();
+        let c = target.c * percent * jitter();
+
+        const energy = 4 * p + 9 * f + 4 * c;
+        if (energy > 0) {
+            const scale = cal / energy;
+            p *= scale;
+            f *= scale;
+            c *= scale;
+        }
+
+        return {
+            cal: Math.round(cal),
+            p: Math.round(p),
+            f: Math.round(f),
+            c: Math.round(c)
+        };
+    }
+
+    // Подбор блюда, наиболее близкого по БЖУ к целевым значениям
+    function pickBaseMeal(typeKey, targetCal, targetMacros) {
+        const list = mealsDB[typeKey];
+        let best = null;
+        let bestDev = Infinity;
+
+        for (let i = 0; i < 30; i++) {
+            const base = list[Math.floor(Math.random() * list.length)];
+            const scale = targetCal / base.cal;
+            const p = base.p * scale;
+            const f = base.f * scale;
+            const c = base.c * scale;
+
+            const dev = Math.max(
+                Math.abs(p - targetMacros.p) / Math.max(1, targetMacros.p),
+                Math.abs(f - targetMacros.f) / Math.max(1, targetMacros.f),
+                Math.abs(c - targetMacros.c) / Math.max(1, targetMacros.c)
+            );
+
+            if (dev < bestDev) {
+                bestDev = dev;
+                best = base;
+            }
+
+            if (dev <= MAX_MACRO_DEV) break;
+        }
+
+        return best || list[0];
+    }
+
+    function getScaledMeal(typeKey, targetCal, targetMacros) {
+        const base = pickBaseMeal(typeKey, targetCal, targetMacros);
+        const scale = targetCal / base.cal;
+
+        const ingredients = base.ingredients.map(ing => ({
+            n: ing.n,
+            a: formatAmount(ing.a * scale, ing.u),
+            u: ing.u
+        }));
+
+        // Отображаемые БЖУ берём из целевых (с разбросом ±5%), чтобы не было сильных скачков
+        return {
+            name: base.name,
+            cal: Math.round(targetCal),
+            p: targetMacros.p,
+            f: targetMacros.f,
+            c: targetMacros.c,
+            instructions: base.instructions,
+            ingredients
+        };
+    }
+
+    function generateMenu() {
+        menuState = [];
+
+        for (let i = 0; i < 14; i++) {
+            const bTargets = getMealTargets('b', userTargets);
+            const lTargets = getMealTargets('l', userTargets);
+            const dTargets = getMealTargets('d', userTargets);
+
+            const b = getScaledMeal('breakfast', bTargets.cal, bTargets);
+            const l = getScaledMeal('lunch', lTargets.cal, lTargets);
+            const d = getScaledMeal('dinner', dTargets.cal, dTargets);
+
+            const dayTotal = b.cal + l.cal + d.cal;
+            menuState.push({ b, l, d, total: dayTotal });
+        }
+
+        renderMenuFromState();
+        saveToLocal();
+        window.scrollTo({ top: 450, behavior: 'smooth' });
+    }
+
+    function renderMenuFromState() {
+        const container = document.getElementById('menuContainer');
+        container.innerHTML = '';
+
+        menuState.forEach((dayData, i) => {
+            const dayCard = document.createElement('div');
+            dayCard.className = 'day-card';
+            dayCard.innerHTML = `
+                <div class="day-header">
+                    <span>День ${i + 1}</span>
+                    <span id="day-total-${i}">${dayData.total} ккал</span>
+                </div>
+                <div id="day-meals-${i}">
+                    ${createMealHTML('Завтрак', dayData.b, i, 'b')}
+                    ${createMealHTML('Обед', dayData.l, i, 'l')}
+                    ${createMealHTML('Ужин', dayData.d, i, 'd')}
+                </div>
+            `;
+            container.appendChild(dayCard);
+        });
+    }
+
+    function createMealHTML(title, meal, day, type) {
+        const uniqueId = `recipe-${type}-${day}`;
+        window[uniqueId] = meal;
+
+        return `
+            <div class="meal-item">
+                <div class="meal-title">${title}</div>
+                <div class="meal-name">${meal.name}</div>
+                <div class="meal-macros">
+                    <span>Б: ${meal.p}г</span> <span>Ж: ${meal.f}г</span> 
+                    <span>У: ${meal.c}г</span> <span>🔥 ${meal.cal} ккал</span>
+                </div>
+                <div class="meal-actions">
+                    <button class="btn-sm primary" onclick="openRecipe('${uniqueId}')">Рецепт</button>
+                    <button class="btn-sm" onclick="replaceMeal(${day}, '${type}')">Заменить</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function replaceMeal(dayIndex, type) {
+        const targets = getMealTargets(type, userTargets);
+
+        const newMeal = getScaledMeal(
+            type === 'b' ? 'breakfast' : type === 'l' ? 'lunch' : 'dinner',
+            targets.cal,
+            targets
+        );
+
+        menuState[dayIndex][type] = newMeal;
+        menuState[dayIndex].total =
+            menuState[dayIndex].b.cal +
+            menuState[dayIndex].l.cal +
+            menuState[dayIndex].d.cal;
+
+        document.getElementById(`day-total-${dayIndex}`).textContent =
+            `${menuState[dayIndex].total} ккал`;
+
+        const container = document.getElementById(`day-meals-${dayIndex}`);
+        const allMeals = [
+            { title: 'Завтрак', data: menuState[dayIndex].b, t: 'b' },
+            { title: 'Обед', data: menuState[dayIndex].l, t: 'l' },
+            { title: 'Ужин', data: menuState[dayIndex].d, t: 'd' }
+        ];
+
+        container.innerHTML = allMeals
+            .map(m => createMealHTML(m.title, m.data, dayIndex, m.t))
+            .join('');
+
+        saveToLocal();
+    }
+
+    function openRecipe(id) {
+        const data = window[id];
+        if (!data) return;
+
+        document.getElementById('modalTitle').textContent = data.name;
+
+        const ul = document.getElementById('modalIngredients');
+        ul.innerHTML = '';
+        data.ingredients.forEach(ing => {
+            const li = document.createElement('li');
+            li.textContent = `${ing.n} — ${ing.a} ${ing.u}`;
+            ul.appendChild(li);
+        });
+
+        document.getElementById('modalInstructions').textContent = data.instructions;
+        document.getElementById('recipeModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(e) {
+        if (e && e.target !== e.currentTarget && !e.target.classList.contains('close-btn')) return;
+        document.getElementById('recipeModal').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', loadFromLocal);
+</script>
+</body>
+</html>
